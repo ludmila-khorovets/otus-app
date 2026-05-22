@@ -24,7 +24,7 @@
                 </div>
                 <div class="single-work-right">
                     <img
-                        src="{{ Vite::asset('resources/images/' . $hall['image']) }}"
+                        src="{{ asset('storage/' . $hall->image) }}"
                         alt=""
                         class="single-main-work-img"
                     />
