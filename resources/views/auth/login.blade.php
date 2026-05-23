@@ -8,8 +8,10 @@
             <div class="w-layout-cell single-cell">
                 <h2 class="login-main-title login-title-with-border">Вход</h2>
                 <div class="login-form-block w-form">
-                    <form method="POST" action="{{ route('auth.login') }}">
+
+                    <form method="POST" action="{{ route('login') }}">
                         @csrf
+
                         <div class="form-stack wf-layout-layout">
                             <div class="w-layout-cell form-cell">
                                 <input class="input-style w-input @error('email') error-input @enderror"
@@ -18,7 +20,7 @@
                                        placeholder="Email *"
                                        type="email"
                                        value="{{ old('email') }}"
-                                       required/>
+                                       required autofocus autocomplete="username"/>
                                 @error('email')
                                 <div class="error-message">{{ $message }}</div>
                                 @enderror
@@ -32,7 +34,7 @@
                                        name="password"
                                        placeholder="Пароль *"
                                        type="password"
-                                       required/>
+                                       required autocomplete="current-password"/>
                                 @error('password')
                                 <div class="error-message">{{ $message }}</div>
                                 @enderror
@@ -52,9 +54,11 @@
                                value="Войти"/>
 
                         <div class="login-links">
-                            <a href="{{ route('auth.register') }}">Создать аккаунт</a>
+                            <a href="{{ route('register') }}">Создать аккаунт</a>
                             <span class="links-separator">|</span>
-                            <a href="">Забыли пароль?</a>
+                            @if (Route::has('password.request'))
+                                <a href="{{ route('password.request') }}">Забыли пароль?</a>
+                            @endif
                         </div>
                     </form>
                 </div>

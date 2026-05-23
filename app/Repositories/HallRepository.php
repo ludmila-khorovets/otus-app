@@ -69,7 +69,7 @@ class HallRepository implements HallRepositoryInterface
 
     public function delete(Hall $hall): bool
     {
-        return $hall->delete($hall);
+        return $hall->delete();
     }
 
     public function create(array $data): Hall

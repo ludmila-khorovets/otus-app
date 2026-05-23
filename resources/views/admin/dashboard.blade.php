@@ -26,7 +26,7 @@
                         </div>
 
                         <div class="col">
-                            <a href="{{ route('admin.booking.index') }}" class="luna-tile">
+                            <a href="{{ route('admin.bookings.index') }}" class="luna-tile">
                                 <div class="luna-tile-icon bg-success bg-opacity-10 text-success">
                                     <i class="bi bi-calendar-check-fill"></i>
                                 </div>
