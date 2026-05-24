@@ -26,12 +26,31 @@
     <div class="w-layout-blockcontainer main-container w-container">
         <div id="home" data-animation="default" data-collapse="medium" data-duration="400" data-easing="ease" data-easing2="ease" role="banner" class="header-inner w-nav">
             <nav role="navigation" class="main-menu w-nav-menu">
-                <a href="{{ route('home') }}" class="menu-item w-nav-link @if(Route::is('home')) w--current @endif">Главная</a>
-                <a href="{{ route('halls') }}" class="menu-item w-nav-link @if(Route::is('halls')) w--current @endif">Залы</a>
-                <a href="{{ route('book') }}" class="menu-item w-nav-link @if(Route::is('book')) w--current @endif">Забронировать</a>
-                <a href="{{ route('profile') }}" class="menu-item w-nav-link">Личный кабинет</a>
+                @can('admin-panel')
+                    <a href="{{ route('home') }}" class="menu-item w-nav-link @if(Route::is('home')) w--current @endif">Главная</a>
+                    <a href="{{ route('admin.dashboard') }}" class="menu-item w-nav-link @if(Route::is('admin.dashboard')) w--current @endif">Панель управления</a>
+                @else
+                    <a href="{{ route('home') }}" class="menu-item w-nav-link @if(Route::is('home')) w--current @endif">Главная</a>
+                    <a href="{{ route('halls') }}" class="menu-item w-nav-link @if(Route::is('halls')) w--current @endif">Залы</a>
+                    <a href="{{ route('book') }}" class="menu-item w-nav-link @if(Route::is('book')) w--current @endif">Забронировать</a>
+                    @auth
+                        <a href="{{ route('profile.edit') }}" class="menu-item w-nav-link @if(Route::is('dashboard')) w--current @endif">Личный кабинет</a>
+                    @endauth
+                @endcan
             </nav>
-            <button class="btn w-button" onclick="window.location.href='{{ route('auth.login') }}'">Войти</button>
+
+            @auth
+                <form method="POST" action="{{ route('logout') }}" style="display: inline-block; margin: 0;">
+                    @csrf
+                    <button type="submit" class="btn w-button" style="background-color: #ef4444;">Выйти ({{ Auth::user()->name }})</button>
+                </form>
+            @else
+                <div style="display: inline-flex; gap: 10px;">
+                    <button class="btn w-button" onclick="window.location.href='{{ route('login') }}'">Войти</button>
+                    <button class="btn w-button" onclick="window.location.href='{{ route('register') }}'" style="background-color: #4b5563;">Регистрация</button>
+                </div>
+            @endauth
+
             <div class="menu-button w-nav-button">
                 <div class="icon w-icon-nav-menu"></div>
             </div>

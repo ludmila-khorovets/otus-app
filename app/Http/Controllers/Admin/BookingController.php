@@ -6,7 +6,7 @@ use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateBookingStatusRequest;
 use App\Models\Booking;
-use App\Services\Admin\BookingService;
+use App\Services\BookingService;
 
 class BookingController extends Controller
 {
@@ -29,12 +29,12 @@ class BookingController extends Controller
 
         if (!$this->bookingService->statusUpdate($booking, $status)) {
             return redirect()
-                ->route('admin.booking.index')
+                ->route('admin.bookings.index')
                 ->with('error', 'Не удалось обновить статус бронирования');
         }
 
         return redirect()
-            ->route('admin.booking.index')
+            ->route('admin.bookings.index')
             ->with('success', "Статус бронирования успешно изменен");
     }
 }

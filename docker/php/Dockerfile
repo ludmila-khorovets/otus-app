@@ -7,9 +7,9 @@ RUN apt-get update && apt-get install -y \
 # Composer
 COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
-# Xdebug
-RUN pecl install xdebug \
-    && docker-php-ext-enable xdebug
+# Xdebug и Redis
+RUN pecl install xdebug redis \
+    && docker-php-ext-enable xdebug redis
 
 RUN touch /var/log/xdebug.log && \
     chmod 777 /var/log/xdebug.log

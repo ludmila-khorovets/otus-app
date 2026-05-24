@@ -3593,3 +3593,125 @@ blockquote {
     font-size: 0.75rem;
     line-height: 1.2;
 }
+
+.comments-section {
+    margin-top: 40px;
+}
+
+.comments-list {
+    display: flex;
+    flex-direction: column;
+    gap: 15px;
+}
+
+.comment-item {
+    background: rgba(255, 255, 255, 0.05);
+    padding: 20px;
+    border-radius: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.1);
+    transition: background-color 0.3s ease, border-color 0.3s ease;
+}
+
+.comment-item:hover {
+    background: rgba(255, 255, 255, 0.08);
+    border-color: rgba(255, 255, 255, 0.2);
+}
+
+.comment-header {
+    display: flex;
+    justify-content: space-between;
+    margin-bottom: 10px;
+    font-size: 0.9em;
+    color: #adb5bd;
+}
+
+.comment-target {
+    font-weight: 500;
+    color: #ffffff;
+}
+
+.comment-text {
+    color: #e5e7eb;
+    line-height: 1.5;
+    font-size: 0.95rem;
+}
+
+.comment-delete-btn {
+    background: none;
+    border: none;
+    color: #f87171;
+    cursor: pointer;
+    font-size: 0.9em;
+    padding: 0;
+    text-decoration: underline;
+    transition: color 0.2s ease;
+}
+
+.comment-delete-btn:hover {
+    color: #ef4444;
+}
+
+.comment-delete-cross {
+    position: absolute;
+    top: 10px;
+    right: 15px;
+    background: none;
+    border: none;
+    color: #6c757d;
+    font-size: 1.5rem;
+    line-height: 1;
+    cursor: pointer;
+    padding: 0;
+    z-index: 10;
+    transition: color 0.2s ease, transform 0.2s ease;
+}
+
+.comment-delete-cross:hover {
+    color: #dc3545;
+    transform: scale(1.15);
+}
+
+.login-form-block .error-message {
+    color: #ef4444;
+    font-size: 0.875rem;
+    margin-top: 0.25rem;
+}
+
+.login-form-block .remember-wrapper {
+    margin: 1rem 0;
+}
+
+.login-form-block .checkbox-label {
+    display: inline-flex;
+    align-items: center;
+    cursor: pointer;
+}
+
+.login-form-block .checkbox-text {
+    margin-left: 0.5rem;
+    color: #9ca3af;
+}
+
+.login-form-block .login-links a {
+    color: #9ca3af;
+    text-decoration: underline;
+    transition: color 0.2s ease;
+}
+
+.login-form-block .login-links a:hover {
+    color: #ffffff;
+}
+
+.login-form-block .links-separator {
+    margin: 0 0.5rem;
+    color: #4b5563;
+}
+
+.login-form-block .submit-button.w-button {
+    margin-top: 1.5rem;
+}
+
+.login-form-block .login-links {
+    margin-top: 1rem;
+    text-align: center;
+}

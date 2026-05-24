@@ -2,18 +2,21 @@
 
 namespace App\Http\Controllers;
 
+use App\DTO\BookingData;
 use App\Enums\BookingStatus;
 use App\Http\Requests\StoreBookingsRequest;
 use App\Models\Booking;
-use App\Models\Equipment;
 use App\Repositories\EquipmentRepository;
 use App\Repositories\HallRepository;
+use App\Services\BookingService;
+use Illuminate\Support\Facades\Gate;
 
 class BookingController extends Controller
 {
     public function __construct(
         private readonly HallRepository      $hallRepository,
         private readonly EquipmentRepository $equipmentRepository,
+        private readonly BookingService      $bookingService,
     )
     {
     }
@@ -28,35 +31,24 @@ class BookingController extends Controller
 
     public function store(StoreBookingsRequest $request)
     {
-        $validated = $request->validated();
+        $dto = BookingData::fromRequest($request->validated());
 
-        $booking = Booking::create([
-            'user_id' => 1,
-            'hall_id' => $validated['hall_id'],
-            'start_at' => $validated['start_at'],
-            'end_at' => $validated['end_at'],
-            'total_hours' => $validated['total_hours'],
-            'status' => BookingStatus::PENDING,
-            'total_price' => 1000,
-            'client_note' => "Тест",
-        ]);
-
-        if (!empty($validated['equipment'])) {
-            $attachData = [];
-            foreach ($validated['equipment'] as $equipmentId => $quantity) {
-                $equipment = Equipment::find($equipmentId);
-                $attachData[$equipmentId] = [
-                    'quantity' => $quantity,
-                    'hours' => $validated['total_hours'],
-                    'price_per_hour' => $equipment->price_per_hour
-                ];
-            }
-
-            $booking->equipment()->attach($attachData);
-        }
+        $this->bookingService->create($dto, auth()->id());
 
         return redirect()
             ->route('home')
             ->with('success', 'Тестовая бронь успешно записана в базу данных!');
+    }
+
+    public function cancel(Booking $booking)
+    {
+
+        Gate::authorize('cancel', $booking);
+
+        if (!$this->bookingService->statusUpdate($booking, BookingStatus::CANCELLED)) {
+            return back()->with('error', 'Ошибка при отмене бронирования.');
+        }
+
+        return back()->with('success', 'Бронировнаие успешно отменено.');
     }
 }

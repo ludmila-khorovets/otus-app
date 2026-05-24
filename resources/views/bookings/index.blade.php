@@ -40,7 +40,7 @@
                                              data-hall-name="{{ $hall->name }}">
                                             <div class="mb-3">
                                                 @if($hall->image)
-                                                    <img src="{{ Vite::asset('resources/images/' . $hall->image) }}"
+                                                    <img src="{{ asset('storage/' . $hall->image) }}"
                                                          class="rounded-3 w-100"
                                                          style="height: 180px; object-fit: cover;">
                                                 @else
@@ -176,11 +176,11 @@
                         <div class="row mb-4">
                             <div class="col-md-6 mb-3 mb-md-0">
                                 <label for="client_name" class="form-label text-secondary">Ваше имя</label>
-                                <input type="text" class="form-control bg-dark text-white border-secondary" id="client_name" name="client_name" required>
+                                <input type="text" class="form-control bg-dark text-white border-secondary" id="client_name" name="client_name" value="{{ optional(auth()->user())->name }}" required>
                             </div>
                             <div class="col-md-6">
                                 <label for="phone" class="form-label text-secondary">Телефон</label>
-                                <input type="tel" class="form-control bg-dark text-white border-secondary" id="phone" name="phone" required>
+                                <input type="tel" class="form-control bg-dark text-white border-secondary" id="phone" name="phone" value="{{ optional(auth()->user())->phone }}" required>
                             </div>
                         </div>
 
