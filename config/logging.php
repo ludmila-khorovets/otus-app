@@ -3,6 +3,7 @@
 use Monolog\Handler\NullHandler;
 use Monolog\Handler\StreamHandler;
 use Monolog\Handler\SyslogUdpHandler;
+use Monolog\Handler\TelegramBotHandler;
 use Monolog\Processor\PsrLogMessageProcessor;
 
 return [
@@ -54,8 +55,8 @@ return [
 
         'stack' => [
             'driver' => 'stack',
-            'channels' => explode(',', (string) env('LOG_STACK', 'single')),
-            'ignore_exceptions' => false,
+            'channels' => ['daily', 'telegram_error', 'telegram_emergency'],
+            'ignore_exceptions' => true,
         ],
 
         'single' => [
@@ -126,6 +127,28 @@ return [
         'emergency' => [
             'path' => storage_path('logs/laravel.log'),
         ],
+
+        'telegram_error' => [
+            'driver' => 'monolog',
+            'level' => 'error',
+            'handler' => TelegramBotHandler::class,
+            'with' => [
+                'apiKey' => env('TELEGRAM_API_KEY'),
+                'channel' => env('TELEGRAM_CHANNEL_ERROR'),
+                'parseMode' => 'Markdown'
+            ]
+        ],
+
+        'telegram_emergency' => [
+            'driver' => 'monolog',
+            'level' => 'emergency',
+            'handler' => TelegramBotHandler::class,
+            'with' => [
+                'apiKey' => env('TELEGRAM_API_KEY'),
+                'channel' => env('TELEGRAM_CHANNEL_EMERGENCY'),
+                'parseMode' => 'Markdown'
+            ]
+        ]
 
     ],
 
