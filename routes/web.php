@@ -30,6 +30,8 @@ Route::middleware(['auth', 'verified'])->group(function () {
     Route::delete('/book/{booking}', [BookingController::class, 'cancel'])->name('book.cancel');
 
     Route::delete('/destroy/{comment}', [CommentController::class, 'destroy'])->name('comment.destroy');
+
+    Route::get('/api/booked-slots', [BookingController::class, 'getBookingSlots'])->name('api.booked-slots');
 });
 
 Route::middleware(['auth', 'verified', 'can:admin-panel'])->name('admin.')->prefix('admin')->group(function () {

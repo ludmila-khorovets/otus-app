@@ -7,6 +7,7 @@ use App\Interfaces\Repository\BookingRepositoryInterface;
 use App\Interfaces\Repository\CommentRepositoryInterface;
 use App\Interfaces\Repository\EquipmentRepositoryInterface;
 use App\Interfaces\Repository\HallRepositoryInterface;
+use App\Interfaces\Repository\UserRepositoryInterface;
 use App\Models\Booking;
 use App\Models\Comment;
 use App\Models\User;
@@ -16,6 +17,7 @@ use App\Repositories\BookingRepository;
 use App\Repositories\CommentRepository;
 use App\Repositories\EquipmentRepository;
 use App\Repositories\HallRepository;
+use App\Repositories\UserRepository;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\Gate;
 use Illuminate\Support\ServiceProvider;
@@ -31,6 +33,7 @@ class AppServiceProvider extends ServiceProvider
         $this->app->bind(BookingRepositoryInterface::class, BookingRepository::class);
         $this->app->bind(EquipmentRepositoryInterface::class, EquipmentRepository::class);
         $this->app->bind(CommentRepositoryInterface::class, CommentRepository::class);
+        $this->app->bind(UserRepositoryInterface::class, UserRepository::class);
     }
 
     /**

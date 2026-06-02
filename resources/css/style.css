@@ -3715,3 +3715,185 @@ blockquote {
     margin-top: 1rem;
     text-align: center;
 }
+
+.fc {
+    background: transparent !important;
+    color: #fff;
+    padding: 5px;
+    font-family: inherit;
+}
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+    border: 1px solid rgba(255, 255, 255, 0.1) !important;
+    background: transparent !important;
+}
+
+.fc .fc-toolbar-title {
+    color: #fff;
+    font-size: 1.3rem;
+    font-weight: bold;
+    text-transform: capitalize;
+}
+
+.fc .fc-button-primary {
+    background-color: #0dcaf0 !important;
+    border-color: #0dcaf0 !important;
+    color: #fff !important;
+    font-weight: 600;
+    text-transform: capitalize;
+}
+
+.fc .fc-button-primary:hover {
+    background-color: #0baccc !important;
+    border-color: #0baccc !important;
+}
+
+.fc .fc-button-primary:disabled {
+    background-color: rgba(13, 202, 240, 0.3) !important;
+    border-color: transparent !important;
+}
+
+.fc .fc-col-header-cell-cushion {
+    color: #fff !important;
+    text-decoration: none;
+    padding: 8px;
+    display: inline-block;
+    background: transparent !important;
+}
+
+.fc .fc-daygrid-day-number {
+    color: #fff !important;
+    text-decoration: none;
+    padding: 8px;
+    display: inline-block;
+    background: transparent !important;
+}
+
+.fc .fc-daygrid-day {
+    background: transparent !important;
+}
+
+.fc .fc-daygrid-day-frame {
+    background: transparent !important;
+}
+
+.fc .fc-daygrid-day.fc-day-today {
+    background: rgba(13, 202, 240, 0.12) !important;
+}
+
+.fc .fc-day-other .fc-daygrid-day-number {
+    color: rgba(255, 255, 255, 0.4) !important;
+}
+
+.fc .fc-scrollgrid-section-body td,
+.fc .fc-scrollgrid-section-header th,
+.fc .fc-timegrid-slot,
+.fc .fc-timegrid-slot-lane,
+.fc .fc-timegrid-col {
+    background: transparent !important;
+}
+
+/* Стили для событий */
+.fc-event {
+    cursor: pointer;
+    padding: 4px 8px;
+    font-size: 11px;
+    border-radius: 6px;
+    box-shadow: 0 4px 10px rgba(0,0,0,0.3);
+    transition: transform 0.1s;
+}
+
+.fc-event:hover {
+    transform: scale(1.02);
+}
+
+.glass-card {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(10px);
+    border-radius: 20px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+.hall-card {
+    cursor: pointer;
+    transition: all 0.3s ease;
+    background: rgba(255, 255, 255, 0.03);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    border-radius: 16px;
+}
+
+.hall-card:hover {
+    transform: translateY(-3px);
+    background: rgba(255, 255, 255, 0.08);
+    border-color: #0dcaf0;
+}
+
+.hall-card.selected {
+    border: 2px solid #0dcaf0;
+    background: rgba(13, 202, 240, 0.1);
+}
+
+.fc {
+    background: rgba(0, 0, 0, 0.2);
+    border-radius: 16px;
+    padding: 16px;
+}
+
+.fc .fc-toolbar-title {
+    color: white;
+    font-size: 1.25rem;
+}
+
+.fc .fc-button-primary {
+    background: rgba(13, 202, 240, 0.2);
+    border-color: #0dcaf0;
+    color: #0dcaf0;
+}
+
+.fc .fc-button-primary:hover {
+    background: rgba(13, 202, 240, 0.4);
+}
+
+.fc .fc-col-header-cell-cushion {
+    color: #0dcaf0;
+    font-weight: 600;
+}
+
+.fc .fc-timegrid-slot-label-cushion {
+    color: #adb5bd;
+}
+
+.fc-theme-standard td,
+.fc-theme-standard th {
+    border-color: rgba(255, 255, 255, 0.08);
+}
+
+.fc .fc-day-today {
+    background: rgba(13, 202, 240, 0.08) !important;
+}
+
+.fc-event {
+    cursor: pointer;
+    transition: all 0.2s;
+    border-radius: 8px;
+}
+
+.fc-event:hover {
+    transform: scale(0.98);
+    opacity: 0.9;
+}
+
+@media (max-width: 768px) {
+    .fc .fc-toolbar {
+        flex-direction: column;
+        gap: 10px;
+    }
+    .fc .fc-toolbar-title {
+        font-size: 1rem;
+    }
+    .fc .fc-button {
+        padding: 4px 8px;
+        font-size: 12px;
+    }
+}

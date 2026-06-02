@@ -22,32 +22,41 @@ class StoreBookingsRequest extends FormRequest
 
     public function prepareForValidation(): void
     {
-        if ($this->filled('date') and $this->filled('time')) {
+        if ($this->filled('selected_slots')) {
+            $selectedSlots = json_decode($this->input('selected_slots'), true);
 
-            $startAt = Carbon::parse($this->input('date') . ' ' . $this->input('time'));
-            $duration = (integer)$this->input('duration');
+            if (!empty($selectedSlots)) {
+                $firstSlot = $selectedSlots[0];
+                $lastSlot = $selectedSlots[count($selectedSlots) - 1];
 
-            $endAt = $startAt->copy()->addHours($duration);
+                $startAt = Carbon::parse($firstSlot['date'] . ' ' . $firstSlot['time']);
+                $endAt = Carbon::parse($lastSlot['date'] . ' ' . $lastSlot['time'])->addHour();
+                $duration = count($selectedSlots);
 
-            $this->merge([
-                'start_at' => $startAt->toDateTimeString(),
-                'end_at' => $endAt->toDateTimeString(),
-            ]);
+                $this->merge([
+                    'start_at' => $startAt->toDateTimeString(),
+                    'end_at' => $endAt->toDateTimeString(),
+                    'total_hours' => $duration,
+                ]);
+            }
         }
 
-        $duration = (int)$this->input('duration');
+        $equipmentQty = $this->input('equipment_qty', []);
+        $equipmentHours = $this->input('equipment_hours', []);
+        $duration = $this->input('total_hours', 1);
+
+        $filteredQty = array_filter($equipmentQty, fn($q) => $q > 0);
+
+        $filteredHours = [];
+        foreach ($filteredQty as $id => $qty) {
+            $hours = !empty($equipmentHours[$id]) ? (int)$equipmentHours[$id] : $duration;
+            $filteredHours[$id] = min($hours, $duration);
+        }
 
         $this->merge([
-            'total_hours' => $duration,
+            'equipment_qty' => $filteredQty,
+            'equipment_hours' => $filteredHours,
         ]);
-
-        if ($this->has('equipment')) {
-            $this->merge([
-                'equipment' => array_filter($this->input('equipment'), function ($quantity) {
-                    return $quantity > 0;
-                }),
-            ]);
-        }
     }
 
     /**
@@ -58,8 +67,9 @@ class StoreBookingsRequest extends FormRequest
     public function rules(
         HallRepositoryInterface      $hallRepository,
         EquipmentRepositoryInterface $equipmentRepository,
-    ): array
-    {
+    ): array {
+        $duration = (int)$this->input('total_hours', 1);
+
         return [
             'hall_id' => [
                 'required',
@@ -67,18 +77,23 @@ class StoreBookingsRequest extends FormRequest
                 'exists:halls,id',
                 new HallAvailable($hallRepository)
             ],
-            'date' => 'required|date|date_format:Y-m-d|after_or_equal:today',
-            'time' => 'required|date_format:H:i',
-            'total_hours' => 'required|integer|between:1,6',
+            'selected_slots' => 'required|string|json',
+            'total_hours' => 'required|integer|between:1,12',
+            'start_at' => 'required|date|after_or_equal:today',
+            'end_at' => 'required|date|after:start_at',
             'phone' => 'required|string|max:50',
-            'client_name' => 'required|string',
-            'equipment' => 'nullable|array',
-            'start_at' => 'required|date',
-            'end_at' => 'required|date',
-            'equipment.*' => [
+            'client_name' => 'required|string|max:25',
+            'equipment_qty' => 'nullable|array',
+            'equipment_qty.*' => [
                 'integer',
-                'min:1',
+                'min:0',
                 new EquipmentAvailable($equipmentRepository)
+            ],
+            'equipment_hours' => 'nullable|array',
+            'equipment_hours.*' => [
+                'integer',
+                'min:0',
+                'max:' . $duration
             ],
         ];
     }

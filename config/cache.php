@@ -127,4 +127,8 @@ return [
 
     'serializable_classes' => false,
 
+    'ttl' => [
+        'calendar' => env('CACHE_CALENDAR_TTL', 3600),
+    ],
+
 ];
