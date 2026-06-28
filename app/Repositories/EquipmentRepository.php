@@ -5,6 +5,7 @@ namespace App\Repositories;
 use App\Enums\BookingStatus;
 use App\Interfaces\Repository\EquipmentRepositoryInterface;
 use App\Models\Equipment;
+use Illuminate\Database\Eloquent\Collection;
 
 class EquipmentRepository implements EquipmentRepositoryInterface
 {
@@ -35,5 +36,10 @@ class EquipmentRepository implements EquipmentRepositoryInterface
             ->where('bookings.start_at', '<', $endAt)
             ->where('bookings.end_at', '>', $startAt)
             ->sum('bookings_equipment.quantity');
+    }
+
+    public function findMany(array $ids): Collection
+    {
+        return Equipment::whereIn('id', $ids)->get();
     }
 }

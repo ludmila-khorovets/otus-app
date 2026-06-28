@@ -12,8 +12,8 @@
             </ul>
         </div>
     @endif
-    <div class="container py-5">
 
+    <div class="container py-5">
         <div class="text-center mb-5">
             <h1 class="display-5 fw-bold text-white mb-3">Бронирование студии</h1>
             <p class="text-secondary fs-5">Выберите зал и удобное время для съемки</p>
@@ -21,91 +21,63 @@
 
         <div class="mb-5">
             <h3 class="text-white mb-4 text-center">Выберите зал</h3>
-
-            <div id="hallsCarousel" class="carousel slide" data-bs-ride="false">
-                <div class="carousel-inner">
-                    @php
-                        $chunks = $halls->chunk(3);
-                    @endphp
-
-                    @foreach($chunks as $index => $chunk)
-                        <div class="carousel-item {{ $index === 0 ? 'active' : '' }}">
-                            <div class="row justify-content-center g-4">
-                                @foreach($chunk as $hall)
-                                    <div class="col-md-4">
-                                        <div class="glass-card p-3 text-center cursor-pointer hall-card"
-                                             data-hall-id="{{ $hall->id }}"
-                                             data-price-weekday="{{ $hall->price_weekday }}"
-                                             data-price-weekend="{{ $hall->price_weekend }}"
-                                             data-hall-name="{{ $hall->name }}">
-                                            <div class="mb-3">
-                                                @if($hall->image)
-                                                    <img src="{{ asset('storage/' . $hall->image) }}"
-                                                         class="rounded-3 w-100"
-                                                         style="height: 180px; object-fit: cover;">
-                                                @else
-                                                    <div style="height: 180px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" class="rounded-3"></div>
-                                                @endif
-                                            </div>
-                                            <h4 class="text-white mb-2">{{ $hall->name }}</h4>
-                                            <p class="text-secondary small">{{ Str::limit($hall->description, 100) }}</p>
-                                            <p class="text-info h5">{{ number_format($hall->price_weekend) . ' / ' . number_format($hall->price_weekday) }} ₽</p>
-                                        </div>
-                                    </div>
-                                @endforeach
+            <div class="row g-4">
+                @foreach($halls as $hall)
+                    <div class="col-md-4 col-lg-3">
+                        <div class="hall-card p-3 text-center cursor-pointer"
+                             data-hall-id="{{ $hall->id }}"
+                             data-price-weekday="{{ $hall->price_weekday }}"
+                             data-price-weekend="{{ $hall->price_weekend }}"
+                             data-hall-name="{{ $hall->name }}">
+                            <div class="mb-2">
+                                @if($hall->image)
+                                    <img src="{{ asset('storage/' . $hall->image) }}"
+                                         class="rounded-3 w-100"
+                                         style="height: 140px; object-fit: cover;">
+                                @else
+                                    <div style="height: 140px; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);" class="rounded-3"></div>
+                                @endif
+                            </div>
+                            <h5 class="text-white mb-1">{{ $hall->name }}</h5>
+                            <div class="d-flex justify-content-center gap-2 mt-2">
+                                <span class="badge bg-info bg-opacity-25 text-info">Будни: {{ number_format($hall->price_weekday) }} ₽</span>
+                                <span class="badge bg-warning bg-opacity-25 text-warning">Выходные: {{ number_format($hall->price_weekend) }} ₽</span>
                             </div>
                         </div>
-                    @endforeach
-                </div>
-
-                @if($chunks->count() > 1)
-                    <button class="carousel-control-prev" type="button" data-bs-target="#hallsCarousel" data-bs-slide="prev">
-                        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Предыдущие</span>
-                    </button>
-                    <button class="carousel-control-next" type="button" data-bs-target="#hallsCarousel" data-bs-slide="next">
-                        <span class="carousel-control-next-icon" aria-hidden="true"></span>
-                        <span class="visually-hidden">Следующие</span>
-                    </button>
-
-                    <div class="carousel-indicators position-relative mt-4">
-                        @foreach($chunks as $index => $chunk)
-                            <button type="button"
-                                    data-bs-target="#hallsCarousel"
-                                    data-bs-slide-to="{{ $index }}"
-                                    class="{{ $index === 0 ? 'active' : '' }}"
-                                    aria-current="{{ $index === 0 ? 'true' : 'false' }}"
-                                    aria-label="Slide {{ $index + 1 }}">
-                            </button>
-                        @endforeach
                     </div>
-                @endif
+                @endforeach
             </div>
         </div>
 
         <div class="row justify-content-center">
-            <div class="col-lg-8">
-                <div class="glass-card p-4 p-md-5">
-                    <h3 class="text-white mb-4 text-center">Детали бронирования</h3>
+            <div class="col-lg-10">
+                <div class="glass-card p-4">
+                    <h3 class="text-white mb-4 text-center">Выберите дату и время (можно несколько часов подряд)</h3>
 
-                    <form action="{{ route('book.store') }}" method="POST">
+                    <form action="{{ route('book.store') }}" method="POST" id="bookingForm">
                         @csrf
 
-                        <div class="mb-4">
-                            <label class="form-label text-secondary">Выбранный зал</label>
-                            <div class="bg-dark rounded p-3 border border-secondary">
-                                <div class="d-flex justify-content-between align-items-center">
-                                    <div>
-                                        <span class="text-white fw-bold" id="selected_hall_name">Не выбран</span>
-                                        <input type="hidden" name="hall_id" id="selected_hall_value" required>
-                                    </div>
-                                    <span class="text-info" id="selected_hall_price">0 ₽/час</span>
-                                </div>
+                        <input type="hidden" name="hall_id" id="selected_hall_id">
+                        <input type="hidden" name="date" id="selected_date">
+                        <input type="hidden" name="start_time" id="start_time">
+                        <input type="hidden" name="end_time" id="end_time">
+                        <input type="hidden" name="duration" id="duration">
+                        <input type="hidden" name="selected_slots" id="selected_slots_json">
+
+                        <div id="calendar" class="mb-4"></div>
+
+                        <div id="selectedSlotsInfo" class="alert alert-info mb-4" style="display: none;">
+                            <div class="d-flex justify-content-between align-items-center mb-2">
+                                <strong>Выбранные часы:</strong>
+                                <button type="button" id="clearSlotsBtn" class="btn btn-sm btn-warning">Очистить все</button>
                             </div>
+                            <ul id="selectedSlotsList" class="mb-2"></ul>
+                            <strong>💰 Итого часов: <span id="totalHours">0</span> ч</strong>
                         </div>
 
                         <div class="mb-4">
                             <label class="form-label text-secondary">Дополнительное оборудование</label>
+                            <small class="text-warning d-block mb-2">* Часы аренды оборудования не могут превышать длительность аренды студии</small>
 
                             @foreach($categories as $categoryName => $items)
                                 <div class="mb-3">
@@ -114,7 +86,9 @@
                                     <div class="row row-cols-1 row-cols-sm-2 g-2">
                                         @foreach($items as $item)
                                             <div class="col">
-                                                <div class="bg-dark rounded p-3 border border-secondary h-100 d-flex flex-column justify-content-between">
+                                                <div class="bg-dark rounded p-3 border border-secondary h-100 d-flex flex-column justify-content-between equipment-item"
+                                                     data-item-id="{{ $item->id }}"
+                                                     data-price-per-hour="{{ $item->price_per_hour }}">
                                                     <div class="d-flex justify-content-between align-items-start mb-2">
                                                         <div>
                                                             <span class="text-white d-block fw-semibold text-truncate" style="max-width: 180px;">{{ $item->name }}</span>
@@ -123,15 +97,25 @@
                                                         <span class="text-info small fw-bold">{{ number_format($item->price_per_hour, 0, '.', ' ') }} ₽/ч</span>
                                                     </div>
 
-                                                    <div class="input-group input-group-sm">
-                                                        <span class="input-group-text bg-secondary border-secondary text-white-50">Штук</span>
-                                                        <input type="number"
-                                                               name="equipment[{{ $item->id }}]"
-                                                               value="{{ old("equipment.{$item->id}", 0) }}"
-                                                               min="0"
-                                                               max="{{ $item->total_quantity }}"
-                                                               data-price="{{ $item->price_per_hour }}"
-                                                               class="form-control bg-dark border-secondary text-white text-center equipment-input">
+                                                    <div class="d-flex gap-2 mt-2">
+                                                        <div class="input-group input-group-sm">
+                                                            <span class="input-group-text bg-secondary border-secondary text-white-50">Штук</span>
+                                                            <input type="number"
+                                                                   name="equipment_qty[{{ $item->id }}]"
+                                                                   value="{{ old("equipment_qty.{$item->id}", 0) }}"
+                                                                   min="0"
+                                                                   max="{{ $item->total_quantity }}"
+                                                                   class="form-control bg-dark border-secondary text-white text-center equipment-qty">
+                                                        </div>
+                                                        <div class="input-group input-group-sm">
+                                                            <span class="input-group-text bg-secondary border-secondary text-white-50">Часов</span>
+                                                            <input type="number"
+                                                                   name="equipment_hours[{{ $item->id }}]"
+                                                                   value="{{ old("equipment_hours.{$item->id}", 0) }}"
+                                                                   min="0"
+                                                                   class="form-control bg-dark border-secondary text-white text-center equipment-hours"
+                                                                   data-max-hours="">
+                                                        </div>
                                                     </div>
                                                 </div>
                                             </div>
@@ -141,194 +125,393 @@
                             @endforeach
                         </div>
 
+                        <!-- Контактные данные -->
                         <div class="row mb-4">
-                            <div class="col-md-6 mb-3 mb-md-0">
-                                <label for="date" class="form-label text-secondary">Дата съемки</label>
-                                <input type="date" class="form-control bg-dark text-white border-secondary" id="date" name="date" required>
-                            </div>
-                            <div class="col-md-6">
-                                <label class="form-label text-secondary">Время</label>
-                                <div class="time-slots">
-                                    <div class="row g-2">
-                                        @foreach(['09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'] as $time)
-                                            <div class="col-3">
-                                                <button type="button" class="btn btn-outline-secondary w-100 time-slot" data-time="{{ $time }}">{{ $time }}</button>
-                                            </div>
-                                        @endforeach
-                                    </div>
-                                </div>
-                                <input type="hidden" name="time" id="selected_time" required>
-                            </div>
-                        </div>
-
-                        <div class="mb-4">
-                            <label for="duration" class="form-label text-secondary">Длительность (часы)</label>
-                            <select class="form-select bg-dark text-white border-secondary" id="duration" name="duration" required>
-                                <option value="1">1 час</option>
-                                <option value="2">2 часа</option>
-                                <option value="3">3 часа</option>
-                                <option value="4">4 часа (скидка 5%)</option>
-                                <option value="5">5 часов (скидка 5%)</option>
-                                <option value="6">6 часов (скидка 5%)</option>
-                            </select>
-                        </div>
-
-                        <div class="row mb-4">
-                            <div class="col-md-6 mb-3 mb-md-0">
+                            <div class="col-md-6 mb-3">
                                 <label for="client_name" class="form-label text-secondary">Ваше имя</label>
                                 <input type="text" class="form-control bg-dark text-white border-secondary" id="client_name" name="client_name" value="{{ optional(auth()->user())->name }}" required>
                             </div>
-                            <div class="col-md-6">
+                            <div class="col-md-6 mb-3">
                                 <label for="phone" class="form-label text-secondary">Телефон</label>
                                 <input type="tel" class="form-control bg-dark text-white border-secondary" id="phone" name="phone" value="{{ optional(auth()->user())->phone }}" required>
                             </div>
                         </div>
 
+                        <!-- Итоговая стоимость -->
                         <div class="bg-dark rounded p-4 mb-4">
-                            <div class="d-flex justify-content-between align-items-center mb-2">
+                            <div class="d-flex justify-content-between mb-2">
                                 <span class="text-secondary">Стоимость аренды:</span>
-                                <span class="text-white" id="rental_cost">0 ₽</span>
+                                <span class="text-white" id="rentalCost">0 ₽</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-secondary">Скидка (от 4ч):</span>
+                                <span class="text-white"><span id="discountPercent">0</span>% (<span id="discountAmount">0</span> ₽)</span>
+                            </div>
+                            <div class="d-flex justify-content-between mb-2">
+                                <span class="text-secondary">Оборудование:</span>
+                                <span class="text-white" id="equipmentCost">0 ₽</span>
                             </div>
                             <hr class="border-secondary">
-                            <div class="d-flex justify-content-between align-items-center">
-                                <strong class="text-info h5 mb-0">Итого к оплате:</strong>
-                                <strong class="text-info h4 mb-0" id="total_cost">0 ₽</strong>
+                            <div class="d-flex justify-content-between">
+                                <strong class="text-info h5 mb-0">Итого:</strong>
+                                <strong class="text-info h4 mb-0" id="totalCost">0 ₽</strong>
                             </div>
                         </div>
 
-                        <button type="submit" class="btn btn-info btn-lg w-100">
+                        <button type="submit" id="submitBtn" class="btn btn-info btn-lg w-100" disabled>
                             <i class="bi bi-calendar-check me-2"></i>
-                            Забронировать
+                            Забронировать выбранные часы
                         </button>
                     </form>
                 </div>
             </div>
         </div>
     </div>
-
-    @push('scripts')
-        <script>
-            let selectedHallId = null;
-            let priceWeekday = 0;
-            let priceWeekend = 0;
-            let selectedHallName = '';
-            let selectedTime = null;
-
-            function selectHall(element) {
-                selectedHallId = element.dataset.hallId;
-                priceWeekday = parseInt(element.dataset.priceWeekday) || 0;
-                priceWeekend = parseInt(element.dataset.priceWeekend) || 0;
-                selectedHallName = element.dataset.hallName;
-
-                document.getElementById('selected_hall_name').innerText = selectedHallName;
-                document.getElementById('selected_hall_value').value = selectedHallId;
-
-                document.querySelectorAll('.hall-card').forEach(card => {
-                    card.style.border = '1px solid rgba(255, 255, 255, 0.08)';
-                    card.classList.remove('selected');
-                });
-
-                element.style.border = '2px solid #0dcaf0';
-                element.classList.add('selected');
-
-                calculateTotal();
-            }
-
-            document.querySelectorAll('.hall-card').forEach(card => {
-                card.addEventListener('click', function() {
-                    selectHall(this);
-                });
-            });
-
-            document.querySelectorAll('.time-slot').forEach(btn => {
-                btn.addEventListener('click', function() {
-                    document.querySelectorAll('.time-slot').forEach(b => {
-                        b.classList.remove('btn-info');
-                        b.classList.add('btn-outline-secondary');
-                    });
-
-                    this.classList.remove('btn-outline-secondary');
-                    this.classList.add('btn-info');
-
-                    selectedTime = this.dataset.time;
-                    document.getElementById('selected_time').value = selectedTime;
-                });
-            });
-
-            function calculateTotal() {
-                if (!selectedHallId) return;
-
-                const dateInputValue = document.getElementById('date').value;
-                const duration = parseInt(document.getElementById('duration').value) || 1;
-
-                let currentHallPrice = priceWeekday;
-
-                if (dateInputValue) {
-                    const selectedDate = new Date(dateInputValue);
-                    const dayOfWeek = selectedDate.getDay();
-
-                    if (dayOfWeek === 0 || dayOfWeek === 6) {
-                        currentHallPrice = priceWeekend;
-                    }
-                }
-
-                document.getElementById('selected_hall_price').innerText = currentHallPrice + ' ₽/час';
-
-                let hallTotal = currentHallPrice * duration;
-                let discountText = '';
-
-                if (duration >= 4) {
-                    hallTotal = hallTotal * 0.95;
-                    discountText = ' <span class="text-success">(скидка 5%)</span>';
-                }
-
-                document.getElementById('rental_cost').innerHTML = Math.round(hallTotal) + ' ₽' + discountText;
-
-                let equipmentTotal = 0;
-
-                document.querySelectorAll('.equipment-input').forEach(input => {
-                    const quantity = parseInt(input.value) || 0;
-                    if (quantity > 0) {
-                        const pricePerHour = parseInt(input.dataset.price) || 0;
-                        equipmentTotal += pricePerHour * quantity * duration;
-                    }
-                });
-
-                const finalTotal = hallTotal + equipmentTotal;
-                document.getElementById('total_cost').innerHTML = Math.round(finalTotal) + ' ₽';
-            }
-
-            document.querySelectorAll('.equipment-input').forEach(input => {
-                input.addEventListener('input', calculateTotal);
-                input.addEventListener('change', calculateTotal);
-            });
-
-            document.getElementById('duration').addEventListener('change', calculateTotal);
-            document.getElementById('date').addEventListener('change', calculateTotal);
-
-            const dateInput = document.getElementById('date');
-            if (dateInput) {
-                const today = new Date().toISOString().split('T')[0];
-                dateInput.min = today;
-            }
-
-            document.querySelector('form').addEventListener('submit', function(e) {
-                if (!selectedHallId) {
-                    e.preventDefault();
-                    alert('Пожалуйста, выберите зал');
-                    return false;
-                }
-                if (!selectedTime) {
-                    e.preventDefault();
-                    alert('Пожалуйста, выберите время начала');
-                    return false;
-                }
-                if (!dateInput.value) {
-                    e.preventDefault();
-                    alert('Пожалуйста, выберите дату съемки');
-                    return false;
-                }
-            });
-        </script>
-    @endpush
 @endsection
+
+@push('scripts')
+    <script>
+        let selectedHallId = null;
+        let priceWeekday = 0, priceWeekend = 0;
+        let selectedDate = null;
+        let selectedSlots = [];
+        let calendar = null;
+
+        function selectHall(el) {
+            selectedHallId = el.dataset.hallId;
+            priceWeekday = parseInt(el.dataset.priceWeekday) || 0;
+            priceWeekend = parseInt(el.dataset.priceWeekend) || 0;
+
+            document.getElementById('selected_hall_id').value = selectedHallId;
+
+            document.querySelectorAll('.hall-card').forEach(card => card.classList.remove('selected'));
+            el.classList.add('selected');
+
+            clearAllSlots();
+            selectedDate = null;
+
+            if (calendar) calendar.refetchEvents();
+            calculateTotal();
+        }
+
+        document.querySelectorAll('.hall-card').forEach(card => {
+            card.addEventListener('click', () => selectHall(card));
+        });
+
+        function clearAllSlots() {
+            selectedSlots = [];
+            updateSelectedSlotsDisplay();
+
+            if (calendar) {
+                const events = calendar.getEvents();
+                events.forEach(event => {
+                    if (event.extendedProps.status === 'available') {
+                        event.setProp('backgroundColor', '#28a745');
+                        event.setProp('title', '🟢 СВОБОДНО');
+                    }
+                });
+            }
+
+            document.getElementById('submitBtn').disabled = true;
+            calculateTotal();
+        }
+
+        function updateSelectedSlotsDisplay() {
+            const infoDiv = document.getElementById('selectedSlotsInfo');
+            const listUl = document.getElementById('selectedSlotsList');
+            const totalHoursSpan = document.getElementById('totalHours');
+
+            if (selectedSlots.length === 0) {
+                infoDiv.style.display = 'none';
+                document.getElementById('submitBtn').disabled = true;
+                return;
+            }
+
+            infoDiv.style.display = 'block';
+            listUl.innerHTML = '';
+
+            selectedSlots.sort((a, b) => a.time.localeCompare(b.time));
+
+            selectedSlots.forEach(slot => {
+                const li = document.createElement('li');
+                li.className = 'd-flex justify-content-between align-items-center mb-1';
+                li.innerHTML = `
+                <span>🕐 ${slot.time}</span>
+                <button type="button" class="btn btn-sm btn-outline-danger remove-slot" data-time="${slot.time}">✖</button>
+            `;
+                listUl.appendChild(li);
+            });
+
+            totalHoursSpan.innerText = selectedSlots.length;
+
+            document.getElementById('selected_slots_json').value = JSON.stringify(selectedSlots);
+
+            if (selectedSlots.length > 0) {
+                const startTime = selectedSlots[0].time;
+                const endHour = parseInt(selectedSlots[selectedSlots.length - 1].time.split(':')[0]) + 1;
+                const endTimeFormatted = `${endHour.toString().padStart(2, '0')}:00`;
+
+                document.getElementById('start_time').value = startTime;
+                document.getElementById('end_time').value = endTimeFormatted;
+                document.getElementById('duration').value = selectedSlots.length;
+            }
+
+            document.getElementById('submitBtn').disabled = false;
+
+            document.querySelectorAll('.remove-slot').forEach(btn => {
+                btn.addEventListener('click', function(e) {
+                    e.stopPropagation();
+                    const timeToRemove = this.dataset.time;
+                    removeSlot(timeToRemove);
+                });
+            });
+
+            validateEquipmentHours();
+            calculateTotal();
+        }
+
+        function removeSlot(timeToRemove) {
+            const slotIndex = selectedSlots.findIndex(s => s.time === timeToRemove);
+            if (slotIndex !== -1) {
+
+                const isFirst = slotIndex === 0;
+                const isLast = slotIndex === selectedSlots.length - 1;
+
+                if (isFirst || isLast) {
+                    selectedSlots.splice(slotIndex, 1);
+
+                    if (calendar) {
+                        const events = calendar.getEvents();
+                        events.forEach(event => {
+                            if (event.extendedProps.status === 'available' &&
+                                event.extendedProps.time === timeToRemove &&
+                                event.extendedProps.date === selectedDate) {
+                                event.setProp('backgroundColor', '#28a745');
+                                event.setProp('title', '🟢 СВОБОДНО');
+                            }
+                        });
+                    }
+
+                    if (selectedSlots.length === 0) {
+                        selectedDate = null;
+                        document.getElementById('selected_date').value = '';
+                    }
+
+                    updateSelectedSlotsDisplay();
+                    calculateTotal();
+                }
+            }
+        }
+
+        function validateEquipmentHours() {
+            const duration = selectedSlots.length;
+            if (duration === 0) return;
+
+            document.querySelectorAll('.equipment-hours').forEach(hoursInput => {
+                let hours = parseInt(hoursInput.value) || 0;
+                if (hours > duration) {
+                    hoursInput.value = duration;
+                }
+                hoursInput.max = duration;
+            });
+        }
+
+        function calculateTotal() {
+            if (!selectedHallId || selectedSlots.length === 0) {
+                document.getElementById('rentalCost').innerHTML = '0 ₽';
+                document.getElementById('equipmentCost').innerHTML = '0 ₽';
+                document.getElementById('totalCost').innerHTML = '0 ₽';
+                document.getElementById('discountPercent').innerHTML = '0';
+                document.getElementById('discountAmount').innerHTML = '0 ₽';
+                return;
+            }
+
+            const duration = selectedSlots.length;
+            const date = new Date(selectedDate);
+            const isWeekend = date.getDay() === 0 || date.getDay() === 6;
+            let pricePerHour = isWeekend ? priceWeekend : priceWeekday;
+
+            let rental = pricePerHour * duration;
+            let discount = 0;
+            let discountPercent = 0;
+
+            if (duration >= 4) {
+                discountPercent = 5;
+                discount = rental * 0.05;
+                rental = rental - discount;
+            }
+
+            let equipmentTotal = 0;
+            document.querySelectorAll('.equipment-qty').forEach(qtyInput => {
+                const quantity = parseInt(qtyInput.value) || 0;
+                if (quantity === 0) return;
+
+                const equipmentItem = qtyInput.closest('.equipment-item');
+                if (!equipmentItem) return;
+
+                const pricePerHour = parseInt(equipmentItem.dataset.pricePerHour) || 0;
+                const hoursInput = equipmentItem.querySelector('.equipment-hours');
+                let hours = parseInt(hoursInput.value) || 0;
+
+                if (hours > duration) {
+                    hours = duration;
+                    hoursInput.value = duration;
+                }
+
+                if (hours < 1 && quantity > 0) {
+                    hours = 1;
+                    hoursInput.value = 1;
+                }
+
+                if (hours > 0 && quantity > 0) {
+                    equipmentTotal += pricePerHour * quantity * hours;
+                }
+            });
+
+            let total = rental + equipmentTotal;
+
+            document.getElementById('rentalCost').innerHTML = Math.round(rental) + ' ₽';
+            document.getElementById('discountPercent').innerHTML = discountPercent;
+            document.getElementById('discountAmount').innerHTML = Math.round(discount) + ' ₽';
+            document.getElementById('equipmentCost').innerHTML = Math.round(equipmentTotal) + ' ₽';
+            document.getElementById('totalCost').innerHTML = Math.round(total) + ' ₽';
+        }
+
+        document.querySelectorAll('.equipment-qty, .equipment-hours').forEach(input => {
+            input.addEventListener('input', calculateTotal);
+            input.addEventListener('change', calculateTotal);
+        });
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const calendarEl = document.getElementById('calendar');
+            if (!calendarEl || typeof window.FullCalendar === 'undefined') return;
+
+            calendar = new window.FullCalendar.Calendar(calendarEl, {
+                plugins: [
+                    window.FullCalendar.dayGridPlugin,
+                    window.FullCalendar.timeGridPlugin,
+                    window.FullCalendar.interactionPlugin
+                ],
+                initialView: 'timeGridWeek',
+                locale: window.FullCalendar.ruLocale,
+                firstDay: 1,
+                slotMinTime: '09:00:00',
+                slotMaxTime: '21:00:00',
+                slotDuration: '01:00:00',
+                allDaySlot: false,
+                height: 'auto',
+                headerToolbar: {
+                    left: 'prev,next today',
+                    center: 'title',
+                    right: 'timeGridWeek,timeGridDay'
+                },
+                buttonText: {
+                    today: 'Сегодня',
+                    week: 'Неделя',
+                    day: 'День'
+                },
+                events: function(info, success, fail) {
+                    if (!selectedHallId) return success([]);
+                    const start = info.startStr.split('T')[0];
+                    const end = info.endStr.split('T')[0];
+                    fetch(`/api/booked-slots?hall_id=${selectedHallId}&start=${start}&end=${end}`)
+                        .then(r => r.json())
+                        .then(data => success(data))
+                        .catch(fail);
+                },
+                eventClick: function(info) {
+                    const props = info.event.extendedProps;
+                    const eventDate = props.date;
+                    const eventTime = props.time;
+
+                    if (!selectedHallId) {
+                        return;
+                    }
+
+                    if (props.status === 'booked') {
+                        return;
+                    }
+
+                    const isSelected = selectedSlots.some(s => s.time === eventTime);
+
+                    if (isSelected) {
+                        const slotIndex = selectedSlots.findIndex(s => s.time === eventTime);
+                        if (slotIndex !== -1) {
+
+                            const isFirst = slotIndex === 0;
+                            const isLast = slotIndex === selectedSlots.length - 1;
+
+                            if (isFirst || isLast) {
+                                selectedSlots.splice(slotIndex, 1);
+                                info.event.setProp('backgroundColor', '#28a745');
+                                info.event.setProp('title', '🟢 СВОБОДНО');
+
+                                if (selectedSlots.length === 0) {
+                                    selectedDate = null;
+                                    document.getElementById('selected_date').value = '';
+                                }
+
+                                updateSelectedSlotsDisplay();
+                                calculateTotal();
+                            }
+                        }
+                        return;
+                    }
+
+                    if (!selectedDate || selectedDate !== eventDate) {
+                        if (selectedSlots.length > 0) {
+                            if (!confirm('Выбрана другая дата. Очистить выбранные часы?')) return;
+                            clearAllSlots();
+                        }
+                        selectedDate = eventDate;
+                        document.getElementById('selected_date').value = selectedDate;
+                    }
+
+                    const currentHour = parseInt(eventTime.split(':')[0]);
+
+                    if (selectedSlots.length > 0) {
+                        const firstHour = parseInt(selectedSlots[0].time.split(':')[0]);
+                        const lastHour = parseInt(selectedSlots[selectedSlots.length - 1].time.split(':')[0]);
+
+                        const isNextToFirst = (currentHour === firstHour - 1);
+                        const isNextToLast = (currentHour === lastHour + 1);
+
+                        if (!isNextToFirst && !isNextToLast) {
+                            return;
+                        }
+
+                        if (isNextToFirst) {
+                            selectedSlots.unshift({
+                                time: eventTime,
+                                start: info.event.startStr,
+                                date: eventDate
+                            });
+                        } else {
+                            selectedSlots.push({
+                                time: eventTime,
+                                start: info.event.startStr,
+                                date: eventDate
+                            });
+                        }
+                    } else {
+
+                        selectedSlots.push({
+                            time: eventTime,
+                            start: info.event.startStr,
+                            date: eventDate
+                        });
+                    }
+
+                    info.event.setProp('backgroundColor', '#0dcaf0');
+                    info.event.setProp('title', '✅ ВЫБРАНО');
+
+                    updateSelectedSlotsDisplay();
+                    calculateTotal();
+                }
+            });
+
+            calendar.render();
+            document.getElementById('clearSlotsBtn').addEventListener('click', clearAllSlots);
+        });
+    </script>
+@endpush

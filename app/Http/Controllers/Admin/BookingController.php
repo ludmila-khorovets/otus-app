@@ -6,7 +6,7 @@ use App\Enums\BookingStatus;
 use App\Http\Controllers\Controller;
 use App\Http\Requests\Admin\UpdateBookingStatusRequest;
 use App\Models\Booking;
-use App\Services\BookingService;
+use App\Services\Booking\BookingService;
 
 class BookingController extends Controller
 {
