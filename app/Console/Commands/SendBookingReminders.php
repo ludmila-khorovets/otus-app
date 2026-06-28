@@ -25,6 +25,7 @@ class SendBookingReminders extends Command
 
         if ($hours <= 0) {
             Log::error("Количество часов должно быть больше 0.");
+            return Command::FAILURE;
         }
 
         $time = now()->addHours((int)$hours);
