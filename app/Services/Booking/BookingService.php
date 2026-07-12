@@ -93,7 +93,7 @@ readonly class BookingService
     {
         $cacheKey = $this->generateCacheKey($data);
 
-        $ttl = config('cache.ttl.calendar', 3600);
+        $ttl = config('cache.ttl.calendar', 86400);
 
         $bookingsArray = Cache::tags(['bookings', 'booking_hall_' . $data->hallId])->remember($cacheKey, $ttl, function () use ($data) {
             return $this->bookingRepository->getBookingsByHallInPeriod(
