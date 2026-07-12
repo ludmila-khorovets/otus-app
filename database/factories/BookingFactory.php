@@ -7,6 +7,7 @@ use App\Models\Booking;
 use App\Models\Hall;
 use App\Models\User;
 use Illuminate\Database\Eloquent\Factories\Factory;
+use Illuminate\Support\Carbon;
 
 /**
  * @extends Factory<Booking>
